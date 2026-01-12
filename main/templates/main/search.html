@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Поиск рейсов — FlyFind{% endblock %}
+
+{% block extra_head %}
+<style>
+  .flights-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 24px;
+    margin-top: 25px;
+  }
+
+  .flight-card {
+    background: #ffffff;
+    border: 1px solid #cdeeed;
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    transition: transform 0.2s ease;
+  }
+
+  .flight-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .flight-card h3 {
+    margin-top: 0;
+    margin-bottom: 12px;
+    color: #045d75;
+    font-size: 20px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .flight-route {
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 14px;
+    color: #1f2937;
+  }
+
+  .flight-info {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 12px;
+    font-size: 15px;
+    margin-bottom: 12px;
+  }
+
+  .flight-info span.label {
+    font-weight: 600;
+    color: #045d75;
+  }
+
+  .flight-info span.value {
+    font-weight: 500;
+    color: #1f2937;
+  }
+
+  .flight-status {
+    text-align: center;
+    margin: 12px 0;
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #047857;
+    background: #ecfdf5;
+  }
+
+  .book-form {
+    margin-top: 14px;
+    text-align: center;
+  }
+
+  .book-form label {
+    font-weight: 600;
+    margin-right: 8px;
+    color: #045d75;
+  }
+
+  .book-form input {
+    width: 70px;
+    padding: 6px;
+    border-radius: 8px;
+    border: 1px solid #b2e4e0;
+    text-align: center;
+    font-size: 14px;
+  }
+
+  .btn--accent {
+    background: linear-gradient(to right, #00c9a7, #00bfa5);
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.25s;
+    margin-left: 10px;
+  }
+
+  .btn--accent:hover {
+    background: linear-gradient(to right, #00bfa5, #009e8f);
+    transform: translateY(-2px);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="search-container">
+
+  <h2 style="text-align:center; margin-bottom:25px; color:#045d75;">
+    Поиск авиабилетов
+  </h2>
+
+  <!-- Форма поиска -->
+  <form method="get" action="{% url 'search' %}" style="margin-bottom:30px;">
+    {{ form.as_p }}
+    <div style="text-align:center;">
+      <button type="submit" class="btn--accent">🔍 Найти билеты</button>
+    </div>
+  </form>
+
+  <!-- Результаты -->
+  {% if flights is not None %}
+    {% if flights %}
+      <div class="flights-results">
+        {% for flight in flights %}
+          <div class="flight-card">
+            <h3>✈ {{ flight.airline }}</h3>
+            <div class="flight-route">{{ flight.origin.name }} → {{ flight.destination.name }}</div>
+
+            <div class="flight-info">
+              <span class="label">Вылет:</span><span class="value">{{ flight.departure_time|date:"d.m.Y H:i" }}</span>
+              <span class="label">Прилёт:</span><span class="value">{{ flight.arrival_time|date:"d.m.Y H:i" }}</span>
+              <span class="label">Класс:</span><span class="value">{{ flight.class_type }}</span>
+              <span class="label">Свободных мест:</span><span class="value">{{ flight.seats_available }}</span>
+            </div>
+
+            <div class="flight-status">{{ flight.status }}</div>
+
+            <!-- Форма бронирования -->
+            <form method="post" action="{% url 'book_flight' flight.id %}" class="book-form">
+              {% csrf_token %}
+              <label>Билеты:</label>
+              <input type="number" name="tickets" min="1" max="{{ flight.seats_available }}" value="1">
+              <button type="submit" class="btn--accent">Забронировать</button>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="text-align:center; color:#2c7a7b; font-size:16px; margin-top:20px;">
+        По вашему запросу рейсов не найдено
+      </p>
+    {% endif %}
+  {% endif %}
+
+</div>
+{% endblock %}

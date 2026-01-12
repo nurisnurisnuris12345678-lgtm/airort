@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Админ-панель — FlyFind{% endblock %}
+
+{% block extra_head %}
+<style>
+  .admin-container {
+    max-width: 900px;
+    margin: 40px auto;
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    border: 1px solid #e0f7f5;
+  }
+
+  .admin-header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .admin-header h2 {
+    color: #045d75;
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+  }
+
+  .admin-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  .btn--accent {
+    background: linear-gradient(to right, #00c9a7, #00bfa5);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.3s ease;
+    border: none;
+    cursor: pointer;
+    text-align: center;
+    display: block;
+  }
+
+  .btn--accent:hover {
+    background: linear-gradient(to right, #00bfa5, #00a896);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+  <div class="admin-header">
+    <h2>Админ-панель FlyFind</h2>
+    <p>Добро пожаловать, {{ request.user.username }}!</p>
+  </div>
+
+  <div class="admin-actions">
+    <a href="{% url 'flights_manage' %}" class="btn--accent">✈ Управление рейсами</a>
+    <a href="{% url 'city_list' %}" class="btn--accent">🏙 Управление городами</a>
+    <a href="{% url 'flights_map' %}" class="btn--accent">🗺 Карта рейсов</a>
+    <a href="{% url 'all_bookings' %}" class="btn--accent">📋 Все бронирования</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Фудкорт аэропорта</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 0; }
+        header { background-color: #0055a5; color: white; padding: 20px; text-align: center; }
+        .restaurant-list { display: flex; flex-wrap: wrap; justify-content: center; padding: 20px; gap: 20px; }
+        .restaurant { background-color: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); width: 300px; padding: 15px; text-align: center; }
+        .restaurant img { width: 100%; height: 200px; object-fit: cover; border-radius: 10px; }
+        .restaurant h2 { margin: 10px 0; }
+        .restaurant p { color: #555; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Фудкорт и рестораны аэропорта</h1>
+    </header>
+    <div class="restaurant-list">
+        {% for restaurant in restaurants %}
+        <div class="restaurant">
+            {% if restaurant.image %}
+            <img src="{{ restaurant.image.url }}" alt="{{ restaurant.name }}">
+            {% endif %}
+            <h2>{{ restaurant.name }}</h2>
+            <p>{{ restaurant.description }}</p>
+            {% if restaurant.opening_hours %}
+            <p><strong>Часы работы:</strong> {{ restaurant.opening_hours }}</p>
+            {% endif %}
+        </div>
+        {% empty %}
+        <p>Рестораны пока не добавлены.</p>
+        {% endfor %}
+    </div>
+</body>
+</html>
